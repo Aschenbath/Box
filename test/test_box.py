@@ -738,6 +738,14 @@ a.b: c
         bx.update({"someKey.innerKey": "literal"})
         assert bx["someKey.innerKey"] == "literal"
 
+    def test_camel_killer_box_contains(self):
+        bx = Box({"someKey": {"innerKey": 1}}, camel_killer_box=True, box_dots=True)
+        assert "some_key" in bx
+        assert "someKey" in bx
+        assert "someKey.innerKey" in bx
+        assert "some_key.inner_key" in bx
+        assert "otherKey.innerKey" not in bx
+
     def test_box_modify_tuples(self):
         bx = Box(extended_test_dict, modify_tuples_box=True)
         assert bx.tuples_galore[0].item == 3
