@@ -435,17 +435,21 @@ class Box(dict):
         return list(items)
 
     def __contains__(self, item):
-        in_me = super().__contains__(item)
-        if not self._box_config["box_dots"] or not isinstance(item, str):
-            return in_me
-        if in_me:
+        if super().__contains__(item):
             return True
-        if not self.__process_dotted_key(item):
+        if not isinstance(item, str):
             return False
+        camel_destructive = self.__camel_destructive()
+        if not self._box_config["box_dots"] or not self.__process_dotted_key(item):
+            return camel_destructive and super().__contains__(_camel_killer(item))
         first_item, children = _parse_box_dots(self, item)
         first_item = self.__dots_int_key(first_item)
         if not super().__contains__(first_item):
-            return False
+            if not camel_destructive:
+                return False
+            first_item = _camel_killer(first_item)
+            if not super().__contains__(first_item):
+                return False
         it = self[first_item]
         if isinstance(it, Box):
             return it.__dots_int_key(children) in it
